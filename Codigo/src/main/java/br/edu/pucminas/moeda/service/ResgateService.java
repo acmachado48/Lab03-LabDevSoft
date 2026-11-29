@@ -20,12 +20,17 @@ public class ResgateService {
     private final ResgateRepository resgateRepository;
     private final AlunoRepository alunoRepository;
     private final VantagemRepository vantagemRepository;
+    private final EmailResgateService emailResgateService;
+    private final QrCodeService qrCodeService;
 
     public ResgateService(ResgateRepository resgateRepository, AlunoRepository alunoRepository,
-                          VantagemRepository vantagemRepository) {
+                          VantagemRepository vantagemRepository, EmailResgateService emailResgateService,
+                          QrCodeService qrCodeService) {
         this.resgateRepository = resgateRepository;
         this.alunoRepository = alunoRepository;
         this.vantagemRepository = vantagemRepository;
+        this.emailResgateService = emailResgateService;
+        this.qrCodeService = qrCodeService;
     }
 
     public ResgateResponseDTO resgatar(ResgateRequestDTO dto) {
@@ -47,14 +52,23 @@ public class ResgateService {
         resgate.setVantagem(vantagem);
         resgate.setValor(custo);
 
-        // TODO: Enviar email com o cupom ao aluno e à empresa parceira
-        return ResgateResponseDTO.fromEntity(resgateRepository.save(resgate));
+        resgateRepository.save(resgate);
+
+        // Aluno e empresa recebem o mesmo codigo do cupom, em texto e em QR Code
+        emailResgateService.enviarCupomAoAluno(aluno, resgate);
+        emailResgateService.notificarEmpresa(vantagem.getEmpresa(), aluno, resgate);
+
+        return paraDTO(resgate);
     }
 
     @Transactional(readOnly = true)
     public List<ResgateResponseDTO> listarPorAluno(Long alunoId) {
         return resgateRepository.findByAlunoIdOrderByDataResgateDesc(alunoId).stream()
-                .map(ResgateResponseDTO::fromEntity)
+                .map(this::paraDTO)
                 .toList();
+    }
+
+    private ResgateResponseDTO paraDTO(Resgate resgate) {
+        return ResgateResponseDTO.fromEntity(resgate, qrCodeService.gerarDataUri(resgate.getCodigoCupom()));
     }
 }

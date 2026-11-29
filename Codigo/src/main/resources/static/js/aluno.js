@@ -103,7 +103,8 @@ window.resgatarVantagem = async function(id) {
 
         if (res.ok) {
             const resgate = await res.json();
-            showToast(`Vantagem resgatada! Código do cupom: ${resgate.codigoCupom} (também disponível no extrato)`);
+            showToast('Vantagem resgatada! O cupom também está disponível no extrato.');
+            abrirModalCupom(resgate);
             carregarDadosAluno();    // Atualiza o saldo atualizado
             carregarExtratoAluno();  // Recarrega o extrato com o novo registo
         } else {
@@ -113,6 +114,21 @@ window.resgatarVantagem = async function(id) {
     } catch (e) {
         showToast('Erro de conexão ao tentar resgatar.', 'error');
     }
+};
+
+// Cupom: o QR Code (gerado no back-end) representa o mesmo codigo textual
+let resgatesPorId = {};
+
+window.abrirModalCupom = function(resgate) {
+    if (!resgate) return;
+    document.getElementById('cupom-vantagem').textContent = `${resgate.descricaoVantagem} (${resgate.nomeEmpresa})`;
+    document.getElementById('cupom-qrcode').src = resgate.qrCodeCupom;
+    document.getElementById('cupom-codigo').textContent = resgate.codigoCupom;
+    document.getElementById('modal-cupom').classList.remove('hidden');
+};
+
+window.fecharModalCupom = function() {
+    document.getElementById('modal-cupom').classList.add('hidden');
 };
 
 // 4. Carrega o Extrato do Aluno
@@ -137,9 +153,12 @@ async function carregarExtratoAluno() {
             tipo: '<span style="color: var(--success); font-weight: 600;">+ Recebido</span>',
             valor: `<span style="color: var(--success); font-weight: bold;">+ ${t.valor} 🪙</span>`
         }));
-        const trocas = (await resResgates.json()).map(r => ({
+        const resgates = await resResgates.json();
+        resgatesPorId = Object.fromEntries(resgates.map(r => [r.id, r]));
+        const trocas = resgates.map(r => ({
             data: r.dataResgate,
-            descricao: `${r.descricaoVantagem} (${r.nomeEmpresa}) <br><small style="color: var(--text-muted);">Cupom: <strong>${r.codigoCupom}</strong></small>`,
+            descricao: `${r.descricaoVantagem} (${r.nomeEmpresa}) <br><small style="color: var(--text-muted);">Cupom: <strong>${r.codigoCupom}</strong>
+                — <a href="#" onclick="abrirModalCupom(resgatesPorId[${r.id}]); return false;">Ver QR Code</a></small>`,
             tipo: '<span style="color: var(--danger); font-weight: 600;">- Resgate</span>',
             valor: `<span style="color: var(--danger); font-weight: bold;">- ${r.valor} 🪙</span>`
         }));

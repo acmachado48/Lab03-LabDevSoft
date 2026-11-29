@@ -226,6 +226,22 @@
         </section>
     </div>
 
+    <!-- Modal do cupom: codigo textual + QR Code para a troca presencial -->
+    <div id="modal-cupom" class="modal-overlay hidden" onclick="if (event.target === this) fecharModalCupom()">
+        <div class="modal" style="max-width: 360px;">
+            <div class="modal-header">
+                <h2>Seu cupom</h2>
+                <button class="close-btn" onclick="fecharModalCupom()">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p id="cupom-vantagem" style="margin-bottom: 12px;"></p>
+                <img id="cupom-qrcode" alt="QR Code do cupom" width="220" height="220">
+                <p style="font-size: 24px; font-weight: bold; letter-spacing: 3px; margin-top: 12px;" id="cupom-codigo"></p>
+                <p style="color: var(--text-muted); font-size: 13px;">Apresente o QR Code ou o código na empresa parceira. Uma cópia foi enviada para o seu email.</p>
+            </div>
+        </div>
+    </div>
+
     <script src="js/auth.js"></script>
     <script src="js/aluno.js"></script>
 </body>
