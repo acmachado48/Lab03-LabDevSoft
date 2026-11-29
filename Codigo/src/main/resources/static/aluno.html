@@ -226,6 +226,23 @@
         </section>
     </div>
 
+    <!-- Modal de confirmacao do resgate (substitui o confirm() nativo do navegador) -->
+    <div id="modal-confirmacao" class="modal-overlay hidden">
+        <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2>Confirmar resgate</h2>
+                <button class="close-btn" onclick="responderConfirmacao(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmacao-mensagem"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="responderConfirmacao(false)">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="responderConfirmacao(true)">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal do cupom: codigo textual + QR Code para a troca presencial -->
     <div id="modal-cupom" class="modal-overlay hidden" onclick="if (event.target === this) fecharModalCupom()">
         <div class="modal" style="max-width: 360px;">

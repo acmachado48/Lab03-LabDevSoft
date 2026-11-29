@@ -85,11 +85,12 @@ window.resgatarVantagem = async function(id) {
     if (!vantagem) return;
 
     if (vantagem.custoEmMoedas > saldoAlunoAtual) {
-        alert(`Saldo insuficiente! Você possui ${saldoAlunoAtual} moedas e a vantagem custa ${vantagem.custoEmMoedas}.`);
+        showToast(`Saldo insuficiente! Você possui ${saldoAlunoAtual} moedas e a vantagem custa ${vantagem.custoEmMoedas}.`, 'error');
         return;
     }
 
-    if (!confirm(`Confirma o resgate de "${vantagem.descricao}" por ${vantagem.custoEmMoedas} moedas?`)) return;
+    const confirmado = await confirmar(`Confirma o resgate de "${vantagem.descricao}" por ${vantagem.custoEmMoedas} moedas?`);
+    if (!confirmado) return;
 
     try {
         const res = await apiFetch(`${API_URL}/resgates`, {
@@ -114,6 +115,21 @@ window.resgatarVantagem = async function(id) {
     } catch (e) {
         showToast('Erro de conexão ao tentar resgatar.', 'error');
     }
+};
+
+// Confirmacao em modal na propria pagina: o confirm() nativo pode ser bloqueado pelo navegador
+let resolverConfirmacao = null;
+
+function confirmar(mensagem) {
+    document.getElementById('confirmacao-mensagem').textContent = mensagem;
+    document.getElementById('modal-confirmacao').classList.remove('hidden');
+    return new Promise(resolve => { resolverConfirmacao = resolve; });
+}
+
+window.responderConfirmacao = function(resposta) {
+    document.getElementById('modal-confirmacao').classList.add('hidden');
+    if (resolverConfirmacao) resolverConfirmacao(resposta);
+    resolverConfirmacao = null;
 };
 
 // Cupom: o QR Code (gerado no back-end) representa o mesmo codigo textual
