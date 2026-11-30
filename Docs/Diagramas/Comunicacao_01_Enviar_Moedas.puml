@@ -1,0 +1,52 @@
+@startuml Comunicacao_01_Enviar_Moedas
+title Diagrama de Comunicação - HU08/HU09 Professor envia moedas a um aluno
+
+' PlantUML não tem sintaxe nativa para diagrama de comunicação.
+' Os objetos são representados como "object" e as mensagens numeradas
+' (ordem de envio) aparecem nos vínculos entre eles.
+
+allowmixing
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam object {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam ArrowColor #555555
+left to right direction
+
+actor "Professor" as U
+object ":professor.html\n(professor.js)" as FE
+object ":SecurityFilterChain\n(JWT)" as SEC
+object ":TransacaoController" as C
+object "acesso:AcessoUsuario" as AC
+object ":TransacaoService" as S
+object ":ProfessorRepository" as PR
+object ":AlunoRepository" as AR
+object ":TransacaoRepository" as TR
+object ":EmailTransacaoService" as M
+object "t:Transacao" as T
+database "Banco de dados" as DB
+node "Servidor SMTP" as SMTP
+actor "Aluno" as AL
+
+U --> FE : "1: informa aluno, valor e motivo"
+FE --> SEC : "2: POST /api/transacoes\n[Authorization: Bearer token]"
+SEC --> C : "3: criarTransacao(dto)\n[papel = PROFESSOR]"
+C --> AC : "4: ehOProprio(dto.professorId, auth)"
+C --> S : "5: enviarMoedas(dto)"
+S --> PR : "6: findById(professorId)"
+S --> AR : "7: findById(alunoId)"
+S --> S : "8: [saldo < valor] BusinessException"
+S --> T : "9: <<create>> setProfessor/setAluno/\nsetValor/setMotivo"
+S --> TR : "10: save(t)"
+PR --> DB : "6.1 / 10.1: SELECT / UPDATE saldos"
+AR --> DB : "7.1: SELECT aluno"
+TR --> DB : "10.2: INSERT transacao"
+S --> M : "11: enviarConfirmacaoAoProfessor(p, a, t)\n12: notificarAluno(p, a, t)"
+M --> SMTP : "11.1 / 12.1: send(MimeMessage)"
+SMTP ..> AL : "12.2: email \"Você recebeu N moedas\""
+C ..> FE : "13: 200 OK"
+FE ..> U : "14: \"Moedas enviadas\""
+
+@enduml

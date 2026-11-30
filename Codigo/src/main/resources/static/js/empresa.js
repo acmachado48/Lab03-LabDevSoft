@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api';
+const API_URL = window.MOEDA_API_URL;
 
 const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || 'null');
 if (!usuarioLogado || !usuarioLogado.token || usuarioLogado.tipo !== 'EMPRESA') {

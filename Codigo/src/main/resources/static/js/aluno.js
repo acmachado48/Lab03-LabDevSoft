@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api';
+const API_URL = window.MOEDA_API_URL;
 
 // Usuário guardado pela tela inicial (index.html) após o login
 const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || 'null');
