@@ -70,7 +70,7 @@ Arquivos PlantUML em `Docs/Diagramas/`:
 
 1. No Render: **New > Blueprint** e selecione este repositório. O `render.yaml` cria o serviço `moeda-api` e o banco `moeda-db`.
 2. Preencha `SMTP_USERNAME` e `SMTP_PASSWORD` (senha de app do Gmail) quando o painel pedir. `JWT_SECRET` é gerado automaticamente.
-3. Ao final, a API fica em `https://moeda-api.onrender.com` (o próprio serviço também serve o front-end nessa URL).
+3. Ao final, a API fica em `https://moeda-api-h4ht.onrender.com` (o próprio serviço também serve o front-end nessa URL).
 
 ### 2. Front-end na Vercel
 
@@ -81,8 +81,8 @@ O `config.js` decide a URL da API: em `*.vercel.app` chama o Render; em `localho
 
 ### URLs públicas
 
-- Front-end: `https://<projeto>.vercel.app`
-- Back-end: `https://moeda-api.onrender.com`
+- Front-end: `https://labdevsoft.vercel.app`
+- Back-end: `https://moeda-api-h4ht.onrender.com`
 
 Usuários de teste (senha `123456`): `carlos.silva` (professor), `joao.aluno` (aluno), `admin` (administrador).
 
