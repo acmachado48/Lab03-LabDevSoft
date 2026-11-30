@@ -1,0 +1,44 @@
+@startuml Comunicacao_02_Resgatar_Vantagem
+title Diagrama de Comunicação - Aluno resgata uma vantagem
+
+' Objetos com as mensagens numeradas (ordem de envio) nos vínculos.
+
+allowmixing
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam object {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam ArrowColor #555555
+left to right direction
+
+actor "Aluno" as U
+object ":aluno.html\n(aluno.js)" as FE
+object ":SecurityFilterChain\n(JWT)" as SEC
+object ":ResgateController" as C
+object "acesso:AcessoUsuario" as AC
+object ":ResgateService" as S
+object ":AlunoRepository" as AR
+object ":VantagemRepository" as VR
+object ":ResgateRepository" as RR
+object "r:Resgate" as R
+database "Banco de dados" as DB
+
+U --> FE : "1: escolhe a vantagem e confirma"
+FE --> SEC : "2: POST /api/resgates\n[Authorization: Bearer token]"
+SEC --> C : "3: resgatar(dto)\n[papel = ALUNO]"
+C --> AC : "4: ehOProprio(dto.alunoId, auth)"
+C --> S : "5: resgatar(dto)"
+S --> AR : "6: findById(alunoId)"
+S --> VR : "7: findById(vantagemId)"
+S --> S : "8: [saldo < custoEmMoedas]\nBusinessException"
+S --> R : "9: <<create>> codigoCupom = gerarCodigo()\nsetAluno/setVantagem/setValor"
+S --> RR : "10: save(r)"
+AR --> DB : "6.1: SELECT aluno\n10.1: UPDATE saldo"
+VR --> DB : "7.1: SELECT vantagem"
+RR --> DB : "10.2: INSERT resgate"
+C ..> FE : "11: 201 Created + ResgateResponseDTO\n(código do cupom)"
+FE ..> U : "12: exibe o cupom"
+
+@enduml

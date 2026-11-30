@@ -1,0 +1,38 @@
+@startuml Comunicacao_03_Login
+title Diagrama de Comunicação - Login com JWT
+
+' Objetos com as mensagens numeradas (ordem de envio) nos vínculos.
+
+allowmixing
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam object {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam ArrowColor #555555
+left to right direction
+
+actor "Usuário\n(Aluno, Professor,\nEmpresa ou Admin)" as U
+object ":index.html\n(login.js / auth.js)" as FE
+object ":AuthController" as C
+object ":AuthService" as S
+object ":UsuarioRepository" as UR
+object ":PasswordEncoder\n(BCrypt)" as PE
+object ":TokenService" as TS
+object ":JwtEncoder\n(HS256)" as JE
+database "Banco de dados" as DB
+
+U --> FE : "1: informa login e senha"
+FE --> C : "2: POST /api/auth/login (público)"
+C --> S : "3: autenticar(dto)"
+S --> UR : "4: findByLoginOrEmail(login, login)"
+UR --> DB : "4.1: SELECT usuario"
+S --> PE : "5: matches(senha, hash)"
+S --> S : "6: [falhou] CredenciaisInvalidasException\n7: define papel pelo subtipo"
+S --> TS : "8: gerarToken(id, nome, papel)"
+TS --> JE : "8.1: encode(claims)"
+C ..> FE : "9: 200 OK + LoginResponseDTO\n(id, nome, tipo, token)"
+FE ..> U : "10: guarda o token e redireciona\npara a página do papel"
+
+@enduml

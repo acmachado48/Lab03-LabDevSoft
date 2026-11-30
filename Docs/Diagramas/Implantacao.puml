@@ -1,0 +1,67 @@
+@startuml Diagrama_de_Implantacao
+title Diagrama de Implantação - Sistema de Moeda Estudantil\n(front-end na Vercel, back-end e banco no Render)
+
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam node {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam artifact {
+  BackgroundColor #F7F7F7
+  BorderColor #777777
+}
+skinparam ArrowColor #555555
+
+node "Dispositivo do usuário" <<device>> as Device {
+  node "Navegador web" <<executionEnvironment>> as Browser {
+    artifact "Páginas HTML/CSS/JS\ncarregadas da Vercel" as FrontRun
+  }
+}
+
+cloud "Vercel" as Vercel {
+  node "CDN / Edge Network" <<static hosting>> as Cdn {
+    artifact "static/\nindex.html, aluno.html,\nprofessor.html, empresa.html,\nadmin.html, cadastro-*.html\njs/*.js (config.js), css/*.css" as Static
+  }
+}
+
+cloud "Render" as Render {
+  node "Web Service moeda-api" <<container Docker>> as Web {
+    node "eclipse-temurin:21-jre" <<executionEnvironment>> as JRE {
+      artifact "moeda.jar\n(Spring Boot 4, perfil prod)" as Jar {
+        component "Spring Security\n+ JWT (HS256)" as Sec
+        component "Controllers REST\n(/api/**)" as Ctrl
+        component "Services" as Svc
+        component "Repositories\n(Spring Data JPA)" as Repo
+        component "Email\n(JavaMail + Thymeleaf)" as Mail
+      }
+    }
+  }
+
+  node "Render PostgreSQL" <<database server>> as PgNode {
+    database "moeda" as DB
+  }
+}
+
+node "Gmail SMTP\nsmtp.gmail.com:587" <<external server>> as Smtp
+node "GitHub\nLab03-LabDevSoft" <<repository>> as Git
+
+Static ..> FrontRun : HTTPS (download\ndas páginas)
+FrontRun --> Sec : HTTPS / JSON (CORS)\nAuthorization: Bearer JWT\nmoeda-api.onrender.com/api
+Sec --> Ctrl
+Ctrl --> Svc
+Svc --> Repo
+Svc --> Mail
+Repo --> DB : JDBC / TCP 5432
+Mail --> Smtp : SMTP + STARTTLS
+Git ..> Cdn : push na main →\ndeploy automático (vercel.json)
+Git ..> Web : push na main →\nbuild do Dockerfile (render.yaml)
+
+note bottom of Web
+  Variáveis de ambiente:
+  SPRING_PROFILES_ACTIVE=prod, PORT,
+  DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD,
+  JWT_SECRET, SMTP_USERNAME, SMTP_PASSWORD
+end note
+
+@enduml

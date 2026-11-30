@@ -1,0 +1,37 @@
+# Blueprint do Render: back-end Spring Boot (Docker) + PostgreSQL gerenciado.
+# No painel do Render: New > Blueprint > selecione este repositorio.
+services:
+  - type: web
+    name: moeda-api
+    runtime: docker
+    rootDir: Codigo
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /index.html
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase: { name: moeda-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: moeda-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: moeda-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: moeda-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: moeda-db, property: password }
+      # Preencher no painel (não versionar):
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+
+databases:
+  - name: moeda-db
+    databaseName: moeda
+    user: moeda
+    plan: free
