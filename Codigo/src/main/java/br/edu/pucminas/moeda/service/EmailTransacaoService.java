@@ -5,10 +5,12 @@ import br.edu.pucminas.moeda.model.Professor;
 import br.edu.pucminas.moeda.model.Transacao;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -16,8 +18,15 @@ import org.thymeleaf.context.Context;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+/**
+ * Envia os emails de transacao em segundo plano (@Async).
+ * Uma falha no SMTP (servidor fora do ar, senha errada ou porta bloqueada, como no plano
+ * gratuito do Render) e apenas registrada no log: o envio de moedas ja foi gravado e nao e desfeito.
+ */
 @Service
 public class EmailTransacaoService {
+    private static final Logger log = LoggerFactory.getLogger(EmailTransacaoService.class);
+
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final String remetente;
@@ -29,6 +38,7 @@ public class EmailTransacaoService {
         this.remetente = remetente;
     }
 
+    @Async
     public void enviarConfirmacaoAoProfessor(Professor professor, Aluno aluno, Transacao transacao) {
         Context context = criarContexto(transacao);
         context.setVariable("nomeDestinatario", professor.getNome());
@@ -38,6 +48,7 @@ public class EmailTransacaoService {
                 "email/confirmacao-envio-professor", context);
     }
 
+    @Async
     public void notificarAluno(Professor professor, Aluno aluno, Transacao transacao) {
         Context context = criarContexto(transacao);
         context.setVariable("nomeDestinatario", aluno.getNome());
@@ -55,18 +66,18 @@ public class EmailTransacaoService {
     }
 
     private void enviar(String destinatario, String assunto, String template, Context context) {
-        MimeMessage mensagem = mailSender.createMimeMessage();
         try {
+            MimeMessage mensagem = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(
                     mensagem, StandardCharsets.UTF_8.name());
             helper.setFrom(remetente);
             helper.setTo(destinatario);
             helper.setSubject(assunto);
             helper.setText(templateEngine.process(template, context), true);
-        } catch (MessagingException exception) {
-            throw new MailPreparationException(
-                    "Não foi possível preparar o email de transação para " + destinatario, exception);
+            mailSender.send(mensagem);
+        } catch (MessagingException | RuntimeException exception) {
+            log.warn("Nao foi possivel enviar o email \"{}\" para {}: {}",
+                    assunto, destinatario, exception.getMessage());
         }
-        mailSender.send(mensagem);
     }
 }
