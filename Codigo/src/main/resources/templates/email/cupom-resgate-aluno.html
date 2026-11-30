@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Seu cupom de resgate</title>
+</head>
+<body>
+    <p>Olá, <span th:text="${nomeDestinatario}">Aluno</span>.</p>
+    <p>Você resgatou a vantagem <strong th:text="${descricaoVantagem}">Vantagem</strong>
+        da empresa <span th:text="${nomeEmpresa}">Empresa</span>
+        por <strong th:text="${valor}">0</strong> moedas, em <span th:text="${dataResgate}">01/01/2026 10:00</span>.</p>
+    <p>Apresente o código abaixo (ou o QR Code) na empresa parceira no momento da troca:</p>
+    <p style="font-size: 24px; font-weight: bold; letter-spacing: 3px;" th:text="${codigoCupom}">ABCD1234</p>
+    <p><img src="cid:qrcode-cupom" alt="QR Code do cupom" width="200" height="200"></p>
+    <p>Atenciosamente,<br>Equipe do Sistema de Mérito</p>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova vantagem resgatada</title>
+</head>
+<body>
+    <p>Olá, <span th:text="${nomeDestinatario}">Empresa</span>.</p>
+    <p>O aluno <strong th:text="${nomeAluno}">Aluno</strong> resgatou a vantagem
+        <strong th:text="${descricaoVantagem}">Vantagem</strong>
+        em <span th:text="${dataResgate}">01/01/2026 10:00</span>.</p>
+    <p>Na troca presencial, confira se o código apresentado pelo aluno é o mesmo abaixo.
+        O QR Code do aluno, ao ser escaneado, mostra este mesmo código:</p>
+    <p style="font-size: 24px; font-weight: bold; letter-spacing: 3px;" th:text="${codigoCupom}">ABCD1234</p>
+    <p><img src="cid:qrcode-cupom" alt="QR Code do cupom" width="200" height="200"></p>
+    <p>Atenciosamente,<br>Equipe do Sistema de Mérito</p>
+</body>
+</html>

@@ -226,6 +226,39 @@
         </section>
     </div>
 
+    <!-- Modal de confirmacao do resgate (substitui o confirm() nativo do navegador) -->
+    <div id="modal-confirmacao" class="modal-overlay hidden">
+        <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2>Confirmar resgate</h2>
+                <button class="close-btn" onclick="responderConfirmacao(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmacao-mensagem"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="responderConfirmacao(false)">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="responderConfirmacao(true)">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal do cupom: codigo textual + QR Code para a troca presencial -->
+    <div id="modal-cupom" class="modal-overlay hidden" onclick="if (event.target === this) fecharModalCupom()">
+        <div class="modal" style="max-width: 360px;">
+            <div class="modal-header">
+                <h2>Seu cupom</h2>
+                <button class="close-btn" onclick="fecharModalCupom()">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p id="cupom-vantagem" style="margin-bottom: 12px;"></p>
+                <img id="cupom-qrcode" alt="QR Code do cupom" width="220" height="220">
+                <p style="font-size: 24px; font-weight: bold; letter-spacing: 3px; margin-top: 12px;" id="cupom-codigo"></p>
+                <p style="color: var(--text-muted); font-size: 13px;">Apresente o QR Code ou o código na empresa parceira. Uma cópia foi enviada para o seu email.</p>
+            </div>
+        </div>
+    </div>
+
     <script src="js/config.js"></script>
 
     <script src="js/auth.js"></script>
