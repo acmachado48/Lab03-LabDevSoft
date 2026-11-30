@@ -47,7 +47,7 @@ node "Gmail SMTP\nsmtp.gmail.com:587" <<external server>> as Smtp
 node "GitHub\nLab03-LabDevSoft" <<repository>> as Git
 
 Static ..> FrontRun : HTTPS (download\ndas páginas)
-FrontRun --> Sec : HTTPS / JSON (CORS)\nAuthorization: Bearer JWT\nmoeda-api.onrender.com/api
+FrontRun --> Sec : HTTPS / JSON (CORS)\nAuthorization: Bearer JWT\nmoeda-api-h4ht.onrender.com/api
 Sec --> Ctrl
 Ctrl --> Svc
 Svc --> Repo
