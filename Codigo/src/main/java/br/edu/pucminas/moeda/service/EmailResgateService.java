@@ -3,18 +3,9 @@ package br.edu.pucminas.moeda.service;
 import br.edu.pucminas.moeda.model.Aluno;
 import br.edu.pucminas.moeda.model.EmpresaParceira;
 import br.edu.pucminas.moeda.model.Resgate;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.mail.MailPreparationException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -25,17 +16,12 @@ public class EmailResgateService {
     private static final String CID_QR_CODE = "qrcode-cupom";
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final JavaMailSender mailSender;
-    private final TemplateEngine templateEngine;
+    private final EnvioEmailService envioEmailService;
     private final QrCodeService qrCodeService;
-    private final String remetente;
 
-    public EmailResgateService(JavaMailSender mailSender, TemplateEngine templateEngine,
-                               QrCodeService qrCodeService, @Value("${app.mail.from}") String remetente) {
-        this.mailSender = mailSender;
-        this.templateEngine = templateEngine;
+    public EmailResgateService(EnvioEmailService envioEmailService, QrCodeService qrCodeService) {
+        this.envioEmailService = envioEmailService;
         this.qrCodeService = qrCodeService;
-        this.remetente = remetente;
     }
 
     public void enviarCupomAoAluno(Aluno aluno, Resgate resgate) {
@@ -66,19 +52,7 @@ public class EmailResgateService {
     }
 
     private void enviar(String destinatario, String assunto, String template, Context context, String codigoCupom) {
-        MimeMessage mensagem = mailSender.createMimeMessage();
-        try {
-            // multipart = true para embutir a imagem do QR Code no corpo do email
-            MimeMessageHelper helper = new MimeMessageHelper(mensagem, true, StandardCharsets.UTF_8.name());
-            helper.setFrom(remetente);
-            helper.setTo(destinatario);
-            helper.setSubject(assunto);
-            helper.setText(templateEngine.process(template, context), true);
-            helper.addInline(CID_QR_CODE, new ByteArrayResource(qrCodeService.gerarPng(codigoCupom)), "image/png");
-        } catch (MessagingException exception) {
-            throw new MailPreparationException(
-                    "Não foi possível preparar o email do cupom para " + destinatario, exception);
-        }
-        mailSender.send(mensagem);
+        envioEmailService.enviarHtml(destinatario, assunto, template, context,
+                new EnvioEmailService.ImagemInline(CID_QR_CODE, qrCodeService.gerarPng(codigoCupom)));
     }
 }
