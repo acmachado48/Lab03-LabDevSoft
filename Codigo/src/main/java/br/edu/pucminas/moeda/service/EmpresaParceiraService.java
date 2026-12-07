@@ -7,7 +7,6 @@ import br.edu.pucminas.moeda.exception.BusinessException;
 import br.edu.pucminas.moeda.exception.ResourceNotFoundException;
 import br.edu.pucminas.moeda.model.EmpresaParceira;
 import br.edu.pucminas.moeda.repository.EmpresaParceiraRepository;
-import br.edu.pucminas.moeda.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +18,14 @@ import java.util.List;
 public class EmpresaParceiraService {
 
     private final EmpresaParceiraRepository empresaRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final ValidadorCredenciais validadorCredenciais;
     private final PasswordEncoder passwordEncoder;
 
     public EmpresaParceiraService(EmpresaParceiraRepository empresaRepository,
-                                   UsuarioRepository usuarioRepository,
+                                   ValidadorCredenciais validadorCredenciais,
                                    PasswordEncoder passwordEncoder) {
         this.empresaRepository = empresaRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.validadorCredenciais = validadorCredenciais;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -92,24 +91,14 @@ public class EmpresaParceiraService {
         if (empresaRepository.existsByCnpj(cnpj)) {
             throw new BusinessException("Ja existe uma empresa cadastrada com este CNPJ");
         }
-        if (usuarioRepository.existsByEmail(email)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este e-mail");
-        }
-        if (usuarioRepository.existsByLogin(login)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este login");
-        }
+        validadorCredenciais.validarDisponiveis(email, login);
     }
 
     private void validarUnicidadeParaAtualizacao(Long id, String cnpj, String email, String login) {
         if (empresaRepository.existsByCnpjAndIdNot(cnpj, id)) {
             throw new BusinessException("Ja existe uma empresa cadastrada com este CNPJ");
         }
-        if (usuarioRepository.existsByEmailAndIdNot(email, id)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este e-mail");
-        }
-        if (usuarioRepository.existsByLoginAndIdNot(login, id)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este login");
-        }
+        validadorCredenciais.validarDisponiveis(email, login, id);
     }
 
     private String normalizarCnpj(String cnpj) {
