@@ -35,8 +35,9 @@ class EmailResgateServiceTests {
     @Test
     void emailsDoAlunoEDaEmpresaTrazemOCodigoEOQrCodeEmbutido() throws Exception {
         MailSenderFalso mailSender = new MailSenderFalso();
-        EmailResgateService service = new EmailResgateService(
-                mailSender, criarTemplateEngine(), new QrCodeService(), "sistema@moeda.test");
+        EnvioEmailService envioEmailService = new EnvioEmailService(
+                mailSender, criarTemplateEngine(), "sistema@moeda.test");
+        EmailResgateService service = new EmailResgateService(envioEmailService, new QrCodeService());
         Resgate resgate = criarResgate();
 
         service.enviarCupomAoAluno(resgate.getAluno(), resgate);
