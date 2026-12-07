@@ -52,10 +52,10 @@ async function carregarVantagens() {
             // Passa APENAS o ID no onclick para evitar erros de sintaxe
             grid.innerHTML = vantagensGlobais.map(v => `
                 <div class="vantagem-card">
-                    <img src="${v.foto}" alt="${v.descricao}" class="vantagem-foto" onerror="this.src='https://via.placeholder.com/300x160?text=Sem+Foto'">
+                    <img src="${escaparHtml(v.foto)}" alt="${escaparHtml(v.descricao)}" class="vantagem-foto"
                     <div class="vantagem-body">
-                        <span class="vantagem-empresa">${v.nomeEmpresa}</span>
-                        <h3 class="vantagem-titulo">${v.descricao}</h3>
+                        <span class="vantagem-empresa">${escaparHtml(v.nomeEmpresa)}</span>
+                        <h3 class="vantagem-titulo">${escaparHtml(v.descricao)}</h3>   
                         <div class="vantagem-footer">
                             <span class="custo-tag">${v.custoEmMoedas} 🪙</span>
                             <button class="btn btn-primary btn-sm" onclick="resgatarVantagem(${v.id})">
