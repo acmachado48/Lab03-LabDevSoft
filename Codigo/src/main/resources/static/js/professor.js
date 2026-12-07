@@ -70,8 +70,8 @@ async function carregarExtrato() {
                 return `
                     <tr>
                         <td>${dataFormatada}</td>
-                        <td><strong>${t.nomeAluno}</strong></td>
-                        <td>${t.motivo}</td>
+                        <td><strong>${escaparHtml(t.nomeAluno)}</strong></td>
+                        <td>${escaparHtml(t.motivo)}</td>
                         <td style="color: var(--danger); font-weight: bold;">- ${t.valor} 🪙</td>
                     </tr>
                 `;

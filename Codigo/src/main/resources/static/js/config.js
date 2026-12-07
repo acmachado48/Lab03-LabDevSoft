@@ -7,3 +7,14 @@ const BACKEND_RENDER = 'https://moeda-api-h4ht.onrender.com';
 window.MOEDA_API_URL = window.location.hostname.endsWith('vercel.app')
     ? `${BACKEND_RENDER}/api`
     : '/api';
+
+
+// Converte texto vindo da API em HTML seguro antes de usá-lo em innerHTML
+function escaparHtml(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
