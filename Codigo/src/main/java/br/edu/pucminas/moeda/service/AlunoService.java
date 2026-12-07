@@ -8,7 +8,6 @@ import br.edu.pucminas.moeda.model.Aluno;
 import br.edu.pucminas.moeda.model.Instituicao;
 import br.edu.pucminas.moeda.repository.AlunoRepository;
 import br.edu.pucminas.moeda.repository.InstituicaoRepository;
-import br.edu.pucminas.moeda.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,16 +17,16 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class AlunoService {
     private final AlunoRepository repository;
-    private final UsuarioRepository usuarioRepository;
+    private final ValidadorCredenciais validadorCredenciais;
     private final InstituicaoRepository instituicaoRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AlunoService(AlunoRepository repository,
-                        UsuarioRepository usuarioRepository,
+                        ValidadorCredenciais validadorCredenciais,
                         InstituicaoRepository instituicaoRepository,
                         PasswordEncoder passwordEncoder) {
         this.repository = repository;
-        this.usuarioRepository = usuarioRepository;
+        this.validadorCredenciais = validadorCredenciais;
         this.instituicaoRepository = instituicaoRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -70,11 +69,6 @@ public class AlunoService {
         if (repository.existsByCpf(cpf)) {
             throw new BusinessException("Ja existe um aluno cadastrado com este CPF");
         }
-        if (usuarioRepository.existsByEmail(email)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este e-mail");
-        }
-        if (usuarioRepository.existsByLogin(login)) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este login");
-        }
+        validadorCredenciais.validarDisponiveis(email, login);
     }
 }
